@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173d35">
+<title>HomeBudget — Grocery & Bills Tracker</title>
+<style>
+:root{--ink:#1e2c27;--muted:#6b7771;--line:#e5ebe7;--bg:#f5f8f6;--green:#1f6a50;--green2:#e4f2eb;--red:#b54747;--amber:#a66b17;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#173d35;color:white;padding:22px max(20px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:21px;letter-spacing:-.5px}.brand small{display:block;font-size:12px;font-weight:500;color:#c7ddd2;letter-spacing:0}
+main{max-width:1120px;margin:24px auto;padding:0 18px 48px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted)}.small{font-size:12px}
+input,select,button{font:inherit}input,select{width:100%;padding:10px 11px;border:1px solid #d9e2dc;border-radius:9px;background:#fff;color:var(--ink);min-width:0}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#edf3ef;color:#234438}button.danger{background:#fff0ef;color:var(--red)}button:focus,input:focus,select:focus{outline:2px solid #8bbba3;outline-offset:1px}
+.month{max-width:180px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 2px 8px #173d3508}
+.stat-label{font-size:12px;color:var(--muted);font-weight:650}.stat-value{font-size:25px;font-weight:800;letter-spacing:-.7px;margin:5px 0}.stat-sub{font-size:12px;color:var(--muted)}
+.progress{height:8px;background:#edf1ee;border-radius:99px;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;background:#48a17b;border-radius:99px}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-bottom:14px}
+.panel{margin-bottom:14px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}.tab{background:#eaf0ec;color:#355247}.tab.active{background:#173d35;color:white}
+.formgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;align-items:end}.field label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:0 0 5px}
+.formgrid .wide{grid-column:span 2}.formgrid button{height:41px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}td:last-child,th:last-child{text-align:right}.empty{text-align:center;color:var(--muted);padding:25px 8px}
+.list{display:grid;gap:8px}.listrow{display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line);padding:8px 0}.listrow:last-child{border:0}.listrow .name{flex:1}.done{text-decoration:line-through;color:#89938d}.pill{font-size:11px;border-radius:99px;padding:4px 8px;background:#edf3ef;color:#496457}
+.hidden{display:none!important}.actions{display:flex;gap:7px;justify-content:flex-end}.actions button{padding:6px 9px;font-size:12px}
+.notice{background:#fff8e8;border:1px solid #f0dfb6;border-radius:10px;padding:11px 13px;font-size:12px;color:#76551c;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.formgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){main{padding:0 12px 30px}.grid{gap:8px}.card{padding:13px}.stat-value{font-size:21px}.formgrid{grid-template-columns:1fr 1fr}.formgrid .wide{grid-column:span 2}th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand">HomeBudget <small>Grocery & household expenses</small></div><div class="small">Your simple home finance tracker</div></header>
+<main>
+ <div class="topline"><div><h1>Monthly overview</h1><div class="muted small">Track spending, plan ahead and stay on budget.</div></div><input class="month" id="month" type="month" aria-label="Choose month"></div>
+ <section class="grid">
+  <div class="card"><div class="stat-label">MONTHLY BUDGET</div><div class="stat-value" id="budgetStat">$0.00</div><div class="stat-sub">Set your monthly spending limit</div></div>
+  <div class="card"><div class="stat-label">TOTAL SPENT</div><div class="stat-value" id="spentStat">$0.00</div><div class="stat-sub" id="spentSub">Across all categories</div></div>
+  <div class="card"><div class="stat-label">REMAINING</div><div class="stat-value" id="remainingStat">$0.00</div><div class="progress"><span id="progress" style="width:0%"></span></div></div>
+  <div class="card"><div class="stat-label">GROCERY LIST</div><div class="stat-value" id="groceryStat">0</div><div class="stat-sub">Items still to buy</div></div>
+ </section>
+ <div class="layout">
+  <section class="panel">
+   <div class="panel-head"><h2>Monthly budget</h2><span class="pill" id="budgetMonth"></span></div>
+   <div class="formgrid">
+    <div class="field wide"><label for="budgetInput">Overall monthly budget</label><input id="budgetInput" type="number" min="0" step=".01" placeholder="e.g. 2500"></div>
+    <div class="field"><label for="currency">Currency</label><select id="currency"><option value="AUD">AUD $</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="EUR">EUR €</option><option value="INR">INR ₹</option><option value="NZD">NZD $</option><option value="CAD">CAD $</option></select></div>
+    <button id="saveBudget">Save budget</button>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><h2>Spending by category</h2></div><div id="categoryBreakdown" class="list muted small">No expenses recorded for this month.</div>
+  </section>
+ </div>
+ <nav class="tabs" aria-label="App sections">
+  <button class="tab active" data-tab="expenses">Expenses</button><button class="tab" data-tab="groceries">Grocery list</button><button class="tab" data-tab="utilities">Utility bills</button>
+ </nav>
+ <section id="expenses" class="panel tabcontent">
+  <div class="panel-head"><h2>Add an expense</h2><span class="muted small">For the selected month</span></div>
+  <form id="expenseForm" class="formgrid">
+   <div class="field wide"><label for="expenseName">Description</label><input id="expenseName" required placeholder="e.g. Weekly supermarket shop"></div>
+   <div class="field"><label for="expenseAmount">Amount</label><input id="expenseAmount" required type="number" min=".01" step=".01" placeholder="0.00"></div>
+   <div class="field"><label for="expenseCategory">Category</label><select id="expenseCategory"><option>Groceries</option><option>Electricity</option><option>Gas</option><option>Water</option><option>Internet</option><option>Phone</option><option>Transport</option><option>Household</option><option>Other</option></select></div>
+   <div class="field"><label for="expenseDate">Date</label><input id="expenseDate" type="date" required></div>
+   <button type="submit">Add expense</button>
+  </form>
+  <div class="panel-head" style="margin-top:24px"><h2>Expense history</h2><button class="secondary" id="exportCsv">Export CSV</button></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table></div>
+ </section>
+ <section id="groceries" class="panel tabcontent hidden">
+  <div class="panel-head"><h2>Shopping list</h2><span class="muted small">Tick items as you shop</span></div>
+  <form id="groceryForm" class="formgrid">
+   <div class="field wide"><label for="groceryName">Item</label><input id="groceryName" required placeholder="e.g. Milk"></div>
+   <div class="field"><label for="groceryQty">Quantity</label><input id="groceryQty" placeholder="e.g. 2 bottles"></div>
+   <div class="field"><label for="groceryPrice">Expected price</label><input id="groceryPrice" type="number" min="0" step=".01" placeholder="0.00"></div>
+   <button type="submit">Add item</button>
+  </form>
+  <div class="panel-head" style="margin-top:20px"><h2>Items to buy</h2><span class="pill" id="groceryTotal"></span></div><div id="groceryRows" class="list"></div>
+ </section>
+ <section id="utilities" class="panel tabcontent hidden">
+  <div class="panel-head"><h2>Utility bills</h2><span class="muted small">Record bills and due dates</span></div>
+  <form id="utilityForm" class="formgrid">
+   <div class="field"><label for="utilityType">Bill type</label><select id="utilityType"><option>Electricity</option><option>Gas</option><option>Water</option><option>Internet</option><option>Phone</option><option>Other</option></select></div>
+   <div class="field"><label for="utilityAmount">Amount</label><input id="utilityAmount" type="number" min=".01" step=".01" required placeholder="0.00"></div>
+   <div class="field"><label for="utilityDue">Due date</label><input id="utilityDue" type="date" required></div>
+   <div class="field"><label for="utilityStatus">Status</label><select id="utilityStatus"><option value="Unpaid">Unpaid</option><option value="Paid">Paid</option></select></div>
+   <button type="submit">Add bill</button>
+  </form>
+  <div class="panel-head" style="margin-top:22px"><h2>Bill records</h2></div><div style="overflow-x:auto"><table><thead><tr><th>Bill</th><th>Due date</th><th>Status</th><th>Amount</th><th></th></tr></thead><tbody id="utilityRows"></tbody></table></div>
+ </section>
+ <div class="notice"><strong>Privacy note:</strong> This starter app saves information in this browser on this device using local storage. It does not upload your financial data to a server. Clearing browser data may erase it. Export your expenses regularly as a backup.</div>
+</main>
+<footer>HomeBudget · Free, simple and private-by-default</footer>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date(), pad=n=>String(n).padStart(2,'0');
+const monthNow=`${today.getFullYear()}-${pad(today.getMonth()+1)}`;
+$('month').value=monthNow;$('expenseDate').value=`${monthNow}-${pad(today.getDate())}`;$('utilityDue').value=`${monthNow}-${pad(today.getDate())}`;
+let data=JSON.parse(localStorage.getItem('homebudget-v1')||'null')||{budgets:{},currency:'AUD',expenses:[],groceries:[],utilities:[]};
+const save=()=>localStorage.setItem('homebudget-v1',JSON.stringify(data));
+const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:data.currency||'AUD'}).format(Number(n)||0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const selected=()=> $('month').value||monthNow;
+function render(){
+ const m=selected(), expenses=data.expenses.filter(x=>x.date?.startsWith(m)), spent=expenses.reduce((s,x)=>s+Number(x.amount),0), budget=Number(data.budgets[m]||0), remaining=budget-spent;
+ $('currency').value=data.currency||'AUD';$('budgetInput').value=data.budgets[m]??'';
+ $('budgetStat').textContent=money(budget);$('spentStat').textContent=money(spent);$('remainingStat').textContent=money(remaining);$('remainingStat').style.color=remaining<0?'var(--red)':'var(--ink)';
+ $('spentSub').textContent=`${expenses.length} recorded expense${expenses.length===1?'':'s'}`;$('progress').style.width=(budget?Math.min(100,spent/budget*100):0)+'%';$('budgetMonth').textContent=m;
+ $('groceryStat').textContent=data.groceries.filter(x=>!x.done).length;
+ const totals={};expenses.forEach(x=>totals[x.category]=(totals[x.category]||0)+Number(x.amount));
+ $('categoryBreakdown').innerHTML=Object.keys(totals).length?Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="listrow"><span class="name">${esc(k)}</span><strong>${money(v)}</strong></div>`).join(''):'No expenses recorded for this month.';
+ $('expenseRows').innerHTML=expenses.length?expenses.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name)}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td><button class="danger" onclick="deleteExpense('${x.id}')">Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No expenses yet. Add your first expense above.</td></tr>';
+ const open=data.groceries.filter(x=>!x.done), done=data.groceries.filter(x=>x.done);
+ $('groceryTotal').textContent=`${open.length} remaining · ${done.length} done`;
+ $('groceryRows').innerHTML=data.groceries.length?data.groceries.map(x=>`<div class="listrow"><input style="width:18px;height:18px" type="checkbox" ${x.done?'checked':''} onchange="toggleGrocery('${x.id}',this.checked)"><span class="name ${x.done?'done':''}">${esc(x.name)} <span class="muted small">${esc(x.qty||'')}</span></span><span class="small">${x.price?money(x.price):''}</span><button class="danger" onclick="deleteGrocery('${x.id}')">×</button></div>`).join(''):'<div class="empty">Your shopping list is empty.</div>';
+ const bills=data.utilities.filter(x=>x.due?.startsWith(m));
+ $('utilityRows').innerHTML=bills.length?bills.slice().sort((a,b)=>a.due.localeCompare(b.due)).map(x=>`<tr><td>${esc(x.type)}</td><td>${esc(x.due)}</td><td><button class="${x.status==='Paid'?'secondary':'danger'}" onclick="toggleBill('${x.id}')">${esc(x.status)}</button></td><td>${money(x.amount)}</td><td><button class="danger" onclick="deleteBill('${x.id}')">Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No bills for this month.</td></tr>';
+}
+const id=()=>Math.random().toString(36).slice(2,10);
+$('saveBudget').onclick=()=>{data.budgets[selected()]=Math.max(0,Number($('budgetInput').value)||0);data.currency=$('currency').value;save();render()};
+$('month').onchange=render;
+$('currency').onchange=()=>{data.currency=$('currency').value;save();render()};
+$('expenseForm').onsubmit=e=>{e.preventDefault();data.expenses.push({id:id(),name:$('expenseName').value.trim(),amount:Number($('expenseAmount').value),category:$('expenseCategory').value,date:$('expenseDate').value});save();e.target.reset();$('expenseDate').value=`${selected()}-01`;render()};
+$('groceryForm').onsubmit=e=>{e.preventDefault();data.groceries.push({id:id(),name:$('groceryName').value.trim(),qty:$('groceryQty').value.trim(),price:Number($('groceryPrice').value)||0,done:false});save();e.target.reset();render()};
+$('utilityForm').onsubmit=e=>{e.preventDefault();data.utilities.push({id:id(),type:$('utilityType').value,amount:Number($('utilityAmount').value),due:$('utilityDue').value,status:$('utilityStatus').value});save();e.target.reset();$('utilityDue').value=`${selected()}-01`;render()};
+window.deleteExpense=id=>{data.expenses=data.expenses.filter(x=>x.id!==id);save();render()};
+window.deleteGrocery=id=>{data.groceries=data.groceries.filter(x=>x.id!==id);save();render()};
+window.toggleGrocery=(id,done)=>{const x=data.groceries.find(x=>x.id===id);if(x)x.done=done;save();render()};
+window.toggleBill=id=>{const x=data.utilities.find(x=>x.id===id);if(x)x.status=x.status==='Paid'?'Unpaid':'Paid';save();render()};
+window.deleteBill=id=>{data.utilities=data.utilities.filter(x=>x.id!==id);save();render()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabcontent').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))});
+$('exportCsv').onclick=()=>{const rows=[['Date','Description','Category','Amount'],...data.expenses.filter(x=>x.date?.startsWith(selected())).map(x=>[x.date,x.name,x.category,x.amount])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`expenses-${selected()}.csv`;a.click();URL.revokeObjectURL(a.href)};
+render();
+</script>
+</body></html>
